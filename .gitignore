@@ -1,0 +1,29 @@
+# Gizli ayarlar
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Bağımlılıklar ve derleme çıktıları
+node_modules
+dist
+coverage
+logs
+*.log
+*.zip
+*.tar.gz
+
+# Sunucuya özel derleme (içinde üretim .env'i var)
+deploy/cpanel/zonmek/
+
+# Yüklenen görseller ve yedekler
+uploads/*
+!uploads/.gitkeep
+backups
+
+# Kişisel / operasyonel notlar
+TODO.md
+
+.DS_Store

@@ -1,0 +1,23 @@
+{
+  "name": "zonmek-workspace",
+  "private": true,
+  "scripts": {
+    "prepare": "husky || true",
+    "test": "npm --prefix zonmek-api test",
+    "lint": "npm --prefix zonmek-api run lint && npm --prefix zonmek-client run lint"
+  },
+  "lint-staged": {
+    "zonmek-api/**/*.js": [
+      "npx --prefix zonmek-api eslint --fix",
+      "npx --prefix zonmek-api prettier --write"
+    ],
+    "zonmek-client/src/**/*.{js,jsx}": [
+      "npx --prefix zonmek-client eslint --fix",
+      "npx --prefix zonmek-client prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0"
+  }
+}

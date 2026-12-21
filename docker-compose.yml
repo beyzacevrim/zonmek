@@ -1,0 +1,98 @@
+# ZONMEK A.Ş. web sitesi
+#   docker compose up -d --build
+#   docker compose exec api node src/seed/seed.js        # örnek veri + yönetici
+# Hiçbir port dışarı yayınlanmaz; site Cloudflare Tunnel ile açılır.
+
+name: zonmek
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      MONGO_APP_DB: zonmek
+      MONGO_APP_USER: ${MONGO_APP_USER:?}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+    volumes:
+      - mongo-data:/data/db
+      - ./deploy/mongo-init.sh:/docker-entrypoint-initdb.d/10-app-user.sh:ro
+    networks: [backend]
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    security_opt: ['no-new-privileges:true']
+
+  api:
+    build: ./zonmek-api
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGO_URI: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASSWORD}@mongo:27017/zonmek?authSource=zonmek
+      JWT_SECRET: ${JWT_SECRET:?}
+      TRUST_PROXY: 1
+      PUBLIC_URL: ${PUBLIC_URL:-https://zonmek.com.tr}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      UPLOAD_DIR: /app/uploads
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_TO: ${MAIL_TO:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/app/uploads
+    networks: [backend, frontend]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+
+  web:
+    build: ./zonmek-client
+    restart: unless-stopped
+    depends_on: [api]
+    networks: [frontend]
+    # Yerelde denemek için: ports: ['127.0.0.1:8080:8080']
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+
+  # Cloudflare Tunnel (isteğe bağlı): docker compose --profile tunnel up -d
+  # Tunnel yönlendirmesi: http://web:8080
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [web]
+    networks: [frontend]
+    security_opt: ['no-new-privileges:true']
+
+networks:
+  backend:
+    internal: false # api'nin SMTP / S3 erişimi için; mongo dışarı port açmaz
+  frontend:
+
+volumes:
+  mongo-data:
+  uploads:

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /yonetim
+Disallow: /api/
+
+Sitemap: https://zonmek.com.tr/sitemap.xml

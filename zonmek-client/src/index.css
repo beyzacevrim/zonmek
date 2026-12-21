@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/500.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/caveat/600.css';
+@import '@fontsource-variable/fraunces/soft.css';
+@import '@fontsource-variable/fraunces/soft-italic.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ===== Kurumsal kimlik değişkenleri ===== */
+:root {
+  --z-orange: #f57c00;
+  --z-orange-deep: #d96a00;
+  --z-wheat: #f6c453;
+  --z-cream: #f8f1e6;
+  --z-gray: #d9d4c9;
+  --z-anthracite: #2e2e2e;
+  --z-crust: #6b3f1d;
+
+  --bg: #fbf7f0;
+  --bg-alt: #f8f1e6;
+  --surface: #ffffff;
+  --text: #2e2e2e;
+  --muted: #6e665b;
+  --border: #ebe3d6;
+  --ring: rgba(245, 124, 0, 0.35);
+  --shadow: 0 1px 2px rgba(46, 33, 20, 0.04), 0 8px 24px -8px rgba(46, 33, 20, 0.12);
+  --shadow-lg: 0 24px 48px -16px rgba(107, 63, 29, 0.28);
+}
+.dark {
+  --bg: #171513;
+  --bg-alt: #1f1c19;
+  --surface: #25221f;
+  --text: #f3ede3;
+  --muted: #b3a998;
+  --border: #38332d;
+  --ring: rgba(246, 196, 83, 0.35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+}
+
+@theme inline {
+  --color-orange: var(--z-orange);
+  --color-orange-deep: var(--z-orange-deep);
+  --color-wheat: var(--z-wheat);
+  --color-cream: var(--z-cream);
+  --color-sand: var(--z-gray);
+  --color-anthracite: var(--z-anthracite);
+  --color-crust: var(--z-crust);
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-surface: var(--surface);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --font-script: 'Caveat', cursive;
+  --shadow-soft: var(--shadow);
+  --shadow-warm: var(--shadow-lg);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  letter-spacing: -0.01em;
+}
+::selection {
+  background: var(--z-wheat);
+  color: #2e2e2e;
+}
+:focus-visible {
+  outline: 2px solid var(--z-orange);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ===== Yardımcı sınıflar ===== */
+@layer components {
+  .container-z {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase text-orange;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply inline-block h-0.5 w-8 rounded-full bg-orange;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-soft;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-fg placeholder:text-muted/70 transition outline-none focus:border-orange focus:ring-4 focus:ring-[var(--ring)];
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-fg;
+  }
+}
+
+/* Buğday dokulu arka plan (ince desen) */
+.bg-grain {
+  background-image: radial-gradient(rgba(107, 63, 29, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.dark .bg-grain {
+  background-image: radial-gradient(rgba(246, 196, 83, 0.05) 1px, transparent 1px);
+}
+
+/* Fırın sıcaklığı: kartların üzerine gelince yayılan sıcak ışık */
+.warm-glow {
+  position: relative;
+  isolation: isolate;
+}
+.warm-glow::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(246, 196, 83, 0.22), transparent 40%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.warm-glow:hover::after {
+  opacity: 1;
+}
+
+/* Buton parlama efekti */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+}
+.btn-shine:hover::before {
+  left: 140%;
+}
+
+/* Alt çizgi animasyonlu link */
+.link-underline {
+  background-image: linear-gradient(var(--z-orange), var(--z-orange));
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s ease;
+}
+.link-underline:hover,
+.link-underline.active {
+  background-size: 100% 2px;
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Yatay kaydırılan şeritlerde çubuğu gizle */
+.no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
