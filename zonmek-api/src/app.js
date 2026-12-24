@@ -80,11 +80,49 @@ async function sitemap(req, res, next) {
   }
 }
 
+const BAKIM_SAYFASI = `<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>ZONMEK A.Ş.</title>
+<style>
+:root{--bg:#f8f1e6;--fg:#2e2e2e;--muted:#6b6259;--accent:#f57c00}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1d1b;--fg:#f3ece2;--muted:#b3a89b}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+display:flex;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+main{max-width:440px}img{width:180px;height:auto;margin-bottom:28px}
+h1{font-size:22px;margin:0 0 12px;font-weight:600}p{margin:0;color:var(--muted)}
+.imza{margin-top:20px;color:var(--accent);font-weight:600;letter-spacing:.02em}
+.cizgi{width:48px;height:3px;background:var(--accent);border-radius:2px;margin:20px auto}
+</style></head><body><main>
+<picture><source srcset="/brand/logo-light.webp" media="(prefers-color-scheme: dark)"><img src="/brand/logo.webp" alt="ZONMEK A.Ş."></picture>
+<h1>Çok yakında sizlerleyiz</h1>
+<div class="cizgi"></div>
+<p>Web sitemiz hazırlanıyor. Ürünlerimizi, üretimimizi ve hizmet noktalarımızı çok yakında burada sizlerle buluşturacağız.</p>
+<p class="imza">Mayasında Emek Var</p>
+</main></body></html>`;
+
+/** BAKIM_MODU=true iken her istek (logo hariç) "çok yakında" sayfası alır. 503 + Retry-After:
+ *  arama motorlarına "geçici" der, siteyi dizinden düşürmez. */
+function maintenance(req, res, next) {
+  if (/^\/brand\/[\w.-]+\.(webp|png)$/.test(req.path) && (req.method === 'GET' || req.method === 'HEAD')) return next();
+  res
+    .status(503)
+    .set({
+      'Retry-After': '86400',
+      'Cache-Control': 'no-store',
+      'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      'X-Content-Type-Options': 'nosniff',
+    });
+  if (req.path.startsWith('/api/')) return res.json({ error: 'Çok yakında' });
+  res.type('html').send(BAKIM_SAYFASI);
+}
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
   app.set('query parser', 'simple'); // iç içe nesne query'leri (?a[$ne]=) devre dışı
+  if (env.BAKIM_MODU) app.use(maintenance);
 
   app.use(
     helmet({

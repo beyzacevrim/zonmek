@@ -39,6 +39,10 @@ const schema = Joi.object({
   // Boşsa (Docker kurulumu) ön yüzü nginx sunar.
   CLIENT_DIST: Joi.string().allow('').default(''),
 
+  // true: site geçici olarak kapalı. Her adres "hizmet dışı" sayfası (503) döner; veriler silinmez.
+  // Geri açmak için false yapıp uygulamayı yeniden başlatmak yeter.
+  BAKIM_MODU: Joi.boolean().truthy('evet', 'açık', 'acik', 1).falsy('hayır', 'hayir', 'kapalı', 'kapali', 0, '').default(false),
+
   LOG_LEVEL: Joi.string().valid('error', 'warn', 'info', 'http', 'debug').default('info'),
 
   SEED_ADMIN_EMAIL: Joi.string().email({ tlds: { allow: false } }).allow(''),
